@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, Settings, Users } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
@@ -31,6 +31,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/providers/auth-provider";
+import { LogoutDialog } from "./logout-dialog";
 
 const navItems = [
   { title: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -43,7 +44,7 @@ function AppSidebar() {
   const router = useRouter();
   const { setOpenMobile } = useSidebar();
   const { email } = useAuth();
-  const logoutFormRef = useRef<HTMLFormElement>(null);
+  const [confirmLogout, setConfirmLogout] = useState(false);
 
   return (
     <Sidebar>
@@ -73,12 +74,6 @@ function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="border-t">
-        <form
-          ref={logoutFormRef}
-          action="/bff/logout"
-          method="post"
-          className="hidden"
-        />
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
@@ -100,14 +95,16 @@ function AppSidebar() {
                   </DropdownMenuLabel>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => logoutFormRef.current?.requestSubmit()}
-                >
+                <DropdownMenuItem onClick={() => setConfirmLogout(true)}>
                   <LogOut />
                   Sign out
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            <LogoutDialog
+              open={confirmLogout}
+              onOpenChange={setConfirmLogout}
+            />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
