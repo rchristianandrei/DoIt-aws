@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
 
+const api = process.env.API_URL ?? "http://localhost:5000";
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  output: "export",
+  // output: "export",
   images: { unoptimized: true },
   turbopack: {
     rules: {
@@ -11,6 +12,12 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async rewrites() {
+    return ["/bff/:path*", "/api/:path*", "/signin-oidc"].map((source) => ({
+      source,
+      destination: `${api}${source}`,
+    }));
   },
 };
 
