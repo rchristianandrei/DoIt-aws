@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { authService } from "@/lib/services/auth";
 
 export default function Login() {
   const [email, setEmail] = useState<string | null>(null);
@@ -16,14 +17,15 @@ export default function Login() {
   );
 
   useEffect(() => {
-    fetch("/api/me")
-      .then(async (res) => {
-        if (res.status === 401) return setStatus("out");
-        if (!res.ok) return setStatus("error");
-        setEmail((await res.json()).email);
+    authService
+      .getMe()
+      .then((res) => {
+        setEmail(res.email);
         setStatus("in");
       })
-      .catch(() => setStatus("error"));
+      .catch((err) => {
+        setStatus(err.response?.status === 401 ? "out" : "error");
+      });
   }, []);
 
   return (
